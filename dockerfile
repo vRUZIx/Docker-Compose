@@ -1,11 +1,12 @@
-FROM eclipse-temurin:21-jre
+FROM maven:3.9-eclipse-temurin-21 AS build
 
 WORKDIR /app
 
 COPY target/*.jar app.jar
+RUN mvn clean package -DskipTest
 
-EXPOSE 8080
+FROM eclipse-temurin:21-jre
 
-ENV SPRING_PROFILES_ACTIVE=docker
+COPY --from=build /app/target/*.jar app.jar
 
 ENTRYPOINT ["java", "-jar", "app.jar"]
